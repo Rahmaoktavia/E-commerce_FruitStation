@@ -26,10 +26,13 @@
                     @enderror
                   </div>
                 </div>
-                <div class="col-12">
+                <div class="col-12 position-relative">
                   <div class="form-floating mb-3">
                     <input type="password" class="form-control @error('password') is-invalid @enderror" name="password" id="password" placeholder="Password" required style="border-radius: 30px; border: 1px solid #ccc; padding: 10px 15px;">
                     <label for="password" class="form-label">Password</label>
+                    <span class="position-absolute" style="top: 50%; right: 15px; transform: translateY(-50%); cursor: pointer;" onclick="togglePassword('password', 'toggle-icon')">
+                      <i id="toggle-icon" class="fas fa-eye"></i>
+                    </span>
                     @error('password')
                       <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -62,4 +65,34 @@
     </div>
   </div>
 </section>
+
+<script>
+    function togglePassword(fieldId, iconId) {
+        const passwordInput = document.getElementById(fieldId);
+        const toggleIcon = document.getElementById(iconId);
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+</script>
+
+<style>
+    .form-outline .form-control {
+        padding-right: 50px; /* space for the icon */
+    }
+    .position-absolute {
+        z-index: 1; /* Ensure the icon is above other elements */
+        top: 50%;
+        right: 15px;
+        transform: translateY(-50%); /* Center vertically */
+        cursor: pointer;
+    }
+</style>
+
 @endsection

@@ -42,6 +42,7 @@ x
 <!-- JavaScript Libraries -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"></script>
 <link href="{{ asset('lib/easing/easing.min.js') }}" rel="stylesheet" >
 <link href="{{ asset('lib/waypoints/waypoints.min.js') }}" rel="stylesheet" >
 <link href="{{ asset('lib/lightbox/js/lightbox.min.js') }}" rel="stylesheet" >
@@ -49,6 +50,26 @@ x
 
 <!-- Template Javascript -->
 <link href="{{ asset('js/main.js') }}" rel="stylesheet" >
+<style>
+    .button-group .btn {
+        margin-right: 5px;
+    }
+
+    .button-group .btn:last-child {
+        margin-right: 0;
+    }
+
+
+    .rating-stars {
+        display: flex;
+        align-items: center;
+    }
+    .rating-stars .fa-star {
+        font-size: 14px;
+        margin-right: 2px; /* Adjust the margin as needed */
+    }
+</style>
+
 
 </body>
 </html>

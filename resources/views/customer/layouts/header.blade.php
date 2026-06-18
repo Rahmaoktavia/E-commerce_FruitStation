@@ -16,7 +16,7 @@
     </div>
     <div class="container px-0">
         <nav class="navbar navbar-light bg-white navbar-expand-xl">
-            <a href="/home" class="navbar-brand">
+            <a href="{{ Auth::check() && Auth::user()->role == 'customer' ? '/customer/home' : '/home' }}" class="navbar-brand">
                 <h1 class="text-primary display-6">FruitStation</h1>
             </a>
             <button class="navbar-toggler py-2 px-3" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
@@ -24,33 +24,44 @@
             </button>
             <div class="collapse navbar-collapse bg-white" id="navbarCollapse">
                 <div class="navbar-nav mx-auto">
-                    <a href="/home" class="nav-item nav-link active">Home</a>
+                    <a href="{{ Auth::check() && Auth::user()->role == 'customer' ? '/customer/home' : '/home' }}" class="nav-item nav-link active">Home</a>
                     <a href="/shop" class="nav-item nav-link">Shop</a>
-                    <a href="shop-detail.html" class="nav-item nav-link">Shop Detail</a>
-                    <div class="nav-item dropdown">
-                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
-                        <div class="dropdown-menu m-0 bg-secondary rounded-0">
-                            <a href="cart.html" class="dropdown-item">Cart</a>
-                            <a href="chackout.html" class="dropdown-item">Chackout</a>
-                            <a href="testimonial.html" class="dropdown-item">Testimonial</a>
-                            <a href="404.html" class="dropdown-item">404 Page</a>
-                        </div>
-                    </div>
                     <a href="/contact" class="nav-item nav-link">Contact</a>
+
+                    @if (Auth::check() && Auth::user()->role == 'customer')
+                        <a href="{{ route('riwayat.belanja') }}" class="nav-item nav-link">Riwayat Belanja</a>
+                    @endif
                 </div>
-                <div class="d-flex m-3 me-0">
-                    <button class="btn-search btn border border-secondary btn-md-square rounded-circle bg-white me-4" data-bs-toggle="modal" data-bs-target="#searchModal">
-                        <i class="fas fa-search text-primary"></i>
-                    </button>
-                    <a href="#" class="position-relative me-4 my-auto">
-                        <i class="fa fa-shopping-bag fa-2x"></i>
-                        <span class="position-absolute bg-secondary rounded-circle d-flex align-items-center justify-content-center text-dark px-1" style="top: -5px; left: 15px; height: 20px; min-width: 20px;">3</span>
-                    </a>
-                    <a href="/login" class="my-auto">
+
+                <div class="d-flex m-3 me-0 align-items-center">
+                    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search" method="GET" action="{{ route('search') }}">
+                        <div class="input-group">
+                            <input type="text" name="query" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
+                            <input type="hidden" name="role" value="customer">
+                            <div class="input-group-append">
+                                <button class="btn btn-success" type="submit" style="background-color: #4CAF50; border-color: #4CAF50;">
+                                    <i class="fas fa-search fa-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <li class="onhover-dropdown wislist-dropdown ms-4">
+                        <div class="cart-media">
+                            <a href="/cart" class="d-flex align-items-center">
+                                <i data-feather="shopping-cart" class="fa fa-shopping-bag fa-2x" style="color: hsl(122, 39%, 49%);"></i>
+                                <span id="cart-count" class="label label-theme rounded-pill ms-1">
+                                    {{-- {{ Cart::content()->count() }} --}}
+                                </span>
+                            </a>
+                        </div>
+                    </li>
+
+                    <a href="/login" class="my-auto ms-4">
                         <i class="fas fa-user fa-2x"></i>
                     </a>
                 </div>
-                <!-- Dropdown for User Menu -->
+
                 <div class="d-flex align-items-center">
                     @if (Auth::check())
                         <div class="nav-item dropdown">
@@ -58,7 +69,7 @@
                                 Welcome, {{ Auth::user()->name }}
                             </a>
                             <div class="dropdown-menu m-0 bg-secondary rounded-0">
-                                <a href="#" class="dropdown-item">Profile</a>
+                                <a href="{{ route('profile') }}" class="dropdown-item">Profile</a>
                                 <a href="#" class="dropdown-item" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">Logout</a>
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf

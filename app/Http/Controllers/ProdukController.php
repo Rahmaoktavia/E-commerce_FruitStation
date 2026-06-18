@@ -5,25 +5,39 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ProdukController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $produks=Produk::latest()->paginate(10);
-        return view('admin.produk.index',['produks'=>$produks]);
+        // Ambil nilai pencarian dari parameter query string
+        $search = $request->get('search');
+
+        // Jika ada pencarian, filter produk berdasarkan nama_produk atau kategori
+        $produks = Produk::when($search, function ($query, $search) {
+            return $query->where('nama_produk', 'like', "%{$search}%")
+                         ->orWhereHas('kategori', function ($q) use ($search) {
+                             $q->where('nama_kategori', 'like', "%{$search}%");
+                         });
+        })->latest()->paginate(10);
+
+        return view('dashboard.produk.index', ['produks' => $produks]);
     }
+
+
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
+        // Mengambil semua kategori
         $kategoris = Kategori::all();
-        return view('admin.produk.create', ['kategoris'=>$kategoris]);
+        return view('dashboard.produk.create', ['kategoris' => $kategoris]);
     }
 
     /**
@@ -31,8 +45,8 @@ class ProdukController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate
-        ([
+        // Validasi input
+        $validated = $request->validate([
             'produk_id' => 'required|unique:produks',
             'kategori_id' => 'required|exists:kategoris,id',
             'nama_produk' => 'required|string|max:255',
@@ -40,16 +54,20 @@ class ProdukController extends Controller
             'satuan' => 'required|string|max:50',
             'harga_produk' => 'required|numeric|min:0',
             'deskripsi_produk' => 'nullable|string',
-            'gambar_produk' => 'nullable|image|mimes:jpeg,png,jpg,gif',
+            'gambar_produk' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Maks 2MB
         ]);
 
         // Handling file upload
         if ($request->hasFile('gambar_produk')) {
-            $validated['gambar_produk'] = $request->file('gambar_produk')->store('img/produk', 'public');
+            $file = $request->file('gambar_produk');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('img'), $filename);
+            $validated['gambar_produk'] = $filename;
         }
 
+        // Simpan produk ke database
         Produk::create($validated);
-        return redirect('/produk');
+        return redirect('/produk')->with('pesan', 'Produk berhasil disimpan');
     }
 
     /**
@@ -57,18 +75,54 @@ class ProdukController extends Controller
      */
     public function show(string $id)
     {
+        // Tampilkan detail produk
         $produk = Produk::findOrFail($id);
-        return view('admin.produk.show', compact('produk'));
+        return view('dashboard.produk.show', compact('produk'));
     }
+
+    public function showProductForCustomer($id)
+{
+    // Ambil produk berdasarkan ID
+    $produk = Produk::findOrFail($id);
+
+    // Ambil semua kategori untuk ditampilkan sebagai filter (jika diperlukan di tampilan)
+    $kategoris = Kategori::all();
+
+    // Tampilkan tampilan dengan detail produk
+    return view('customer.show', compact('produk', 'kategoris'));
+}
+
+    /**
+     * Display products for customer.
+     */
+    public function showProductsForCustomer(Request $request)
+    {
+        // Ambil kategori yang dipilih dari query string, jika tidak ada maka default ke 'all'
+        $kategoriId = $request->get('kategori_id', 'all');
+
+        // Jika kategori 'all' maka ambil semua produk, jika tidak filter berdasarkan kategori
+        if ($kategoriId == 'all') {
+            $produks = Produk::all();
+        } else {
+            $produks = Produk::where('kategori_id', $kategoriId)->get();
+        }
+
+        // Ambil semua kategori untuk ditampilkan sebagai filter
+        $kategoris = Kategori::all();
+
+        return view('customer.home', ['produks' => $produks, 'kategoris' => $kategoris, 'kategoriId' => $kategoriId]);
+    }
+
 
     /**
      * Show the form for editing the specified resource.
      */
     public function edit(string $id)
     {
+        // Mengambil produk yang akan diedit dan kategori
         $kategoris = Kategori::all();
-        $produk = Produk::find($id);
-        return view('admin.produk.edit', compact('kategoris','produk'));
+        $produk = Produk::findOrFail($id);
+        return view('dashboard.produk.edit', compact('kategoris', 'produk'));
     }
 
     /**
@@ -76,6 +130,7 @@ class ProdukController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        // Validasi input termasuk unik untuk produk_id kecuali produk yang sedang di-update
         $validated = $request->validate([
             'produk_id' => 'required|unique:produks,produk_id,' . $id,
             'kategori_id' => 'required|exists:kategoris,id',
@@ -84,22 +139,31 @@ class ProdukController extends Controller
             'satuan' => 'required|string|max:50',
             'harga_produk' => 'required|numeric|min:0',
             'deskripsi_produk' => 'nullable|string',
-            'gambar_produk' => 'nullable|image|mimes:jpeg,png,jpg,gif',
+            'gambar_produk' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // Maks 2MB
         ]);
 
-        // Hanya jika ada gambar yang diupload, simpan gambar baru
-        // if ($request->hasFile('gambar_produk')) {
-        //     $validated['gambar_produk'] = $request->file('gambar_produk')->store('img', 'public'); // Simpan gambar ke folder public/img
-        // }
-
+        // Jika ada file baru yang diupload
         if ($request->hasFile('gambar_produk')) {
-            $validated['gambar_produk'] = $request->file('gambar_produk')->store('produk', 'public');
+            $file = $request->file('gambar_produk');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('img'), $filename);
+
+            // Menambahkan nama file baru ke data validasi
+            $validated['gambar_produk'] = $filename;
+
+            // Hapus gambar lama jika ada (opsional)
+            $produkLama = Produk::find($id);
+            if ($produkLama->gambar_produk) {
+                $oldFilePath = public_path('img/' . $produkLama->gambar_produk);
+                if (file_exists($oldFilePath)) {
+                    unlink($oldFilePath);
+                }
+            }
         }
 
-
+        // Update produk
         Produk::where('id', $id)->update($validated);
-
-        return redirect('produk')->with('pesan', 'Data Berhasil di Ubah');
+        return redirect('/produk')->with('pesan', 'Produk berhasil diubah');
     }
 
     /**
@@ -107,7 +171,84 @@ class ProdukController extends Controller
      */
     public function destroy(string $id)
     {
+        $produk = Produk::findOrFail($id);
+
+        // Hapus gambar terkait jika ada
+        if ($produk->gambar_produk) {
+            $filePath = public_path('img/' . $produk->gambar_produk);
+            if (file_exists($filePath)) {
+                unlink($filePath);
+            }
+        }
+
+        // Hapus produk dari database
         Produk::destroy($id);
-        return redirect('produk')->with('pesan','Data berhasil dihapus');
+        return redirect('/produk')->with('pesan', 'Produk berhasil dihapus');
     }
+
+    // Fungsi untuk menangani pencarian produk di admin
+
+    public function search(Request $request)
+    {
+        $query = $request->input('query');
+        $role = $request->input('role'); // 'admin' or 'customer'
+
+        $produk = Produk::where('nama_produk', 'LIKE', '%' . $query . '%')->paginate(10);
+
+        if ($role === 'admin') {
+            return view('dashboard.produk.search', compact('produk'));
+        } else {
+            return view('customer.search-results', compact('produk'));
+        }
+    }
+
+    public function addToCart(Request $request, $id)
+    {
+        $product = Produk::findOrFail($id);
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$id])) {
+            $cart[$id]['quantity']++;
+        } else {
+            $cart[$id] = [
+                'name' => $product->nama_produk,
+                'quantity' => 1,
+                'price' => $product->harga_produk,
+                'image' => $product->gambar_produk,
+            ];
+        }
+
+        session()->put('cart', $cart);
+        return redirect()->back()->with('success', 'Produk berhasil ditambahkan ke keranjang!');
+    }
+
+    public function showShop(Request $request)
+    {
+        $kategoriId = $request->input('kategori_id');
+
+        // Fetch products based on selected category
+        if ($kategoriId) {
+            $produks = Produk::where('kategori_id', $kategoriId)->get();
+        } else {
+            $produks = Produk::all(); // Fetch all products if no category is selected
+        }
+
+        $kategoris = Kategori::all(); // Fetch all categories for the dropdown
+        return view('customer.shop', compact('produks', 'kategoris'));
+    }
+
+    // Method untuk mencetak laporan produk ke PDF
+    public function cetakPDF()
+    {
+        // Mengambil data produk
+        $produks = Produk::all(); // Sesuaikan dengan query sesuai kebutuhan Anda
+
+        // Memuat view dan mengirimkan data produk
+        $pdf = Pdf::loadView('dashboard.produk.cetak_pdf', compact('produks'));
+
+        // Men-download file PDF
+        return $pdf->stream('laporan-produk.pdf');
+    }
+
+
 }

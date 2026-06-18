@@ -9,4 +9,13 @@ class Kategori extends Model
 {
     /** @use HasFactory<\Database\Factories\KategoriFactory> */
     use HasFactory;
+
+    protected $fillable = ['nama_kategori'];
+
+    public function produk()
+    {
+        return $this->hasMany(Produk::class);
+    }
+
+    protected $table = 'kategoris';
 }

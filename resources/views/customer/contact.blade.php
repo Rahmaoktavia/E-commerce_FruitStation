@@ -47,21 +47,21 @@
                         <i class="fas fa-map-marker-alt fa-2x text-primary me-4"></i>
                         <div>
                             <h4>Address</h4>
-                            <p class="mb-2">123 Street New York.USA</p>
+                            <p class="mb-2">Jl. Teuku Umar No.15, Alai Parak Kopi, Kec. Padang Utara, Kota Padang, Sumatera Barat 25515</p>
                         </div>
                     </div>
                     <div class="d-flex p-4 rounded mb-4 bg-white">
                         <i class="fas fa-envelope fa-2x text-primary me-4"></i>
                         <div>
                             <h4>Mail Us</h4>
-                            <p class="mb-2">info@example.com</p>
+                            <p class="mb-2">fruitStation@gmail.com</p>
                         </div>
                     </div>
                     <div class="d-flex p-4 rounded bg-white">
                         <i class="fa fa-phone-alt fa-2x text-primary me-4"></i>
                         <div>
                             <h4>Telephone</h4>
-                            <p class="mb-2">(+012) 3456 7890</p>
+                            <p class="mb-2">+6281283333616</p>
                         </div>
                     </div>
                 </div>

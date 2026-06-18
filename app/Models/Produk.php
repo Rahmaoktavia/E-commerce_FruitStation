@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Produk extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProdukFactory> */
     use HasFactory;
 
-    protected $fillable =
-    ['produk_id', 'kategori_id', 'nama_produk', 'stok_produk', 'satuan', 'harga_produk', 'deskripsi_produk', 'gambar_produk'];
+    protected $fillable = [
+        'produk_id', 'kategori_id', 'nama_produk', 'stok_produk', 'satuan', 'harga_produk', 'deskripsi_produk', 'gambar_produk'
+    ];
 
     public function kategori()
     {
@@ -19,4 +19,15 @@ class Produk extends Model
     }
 
     protected $table = 'produks';
+
+
+    public function promosis()
+    {
+        return $this->hasMany(Promosi::class, 'produk_id');
+    }
+
+    public function pembelianproduks()
+    {
+        return $this->hasMany(PembelianProduk::class); 
+    }
 }

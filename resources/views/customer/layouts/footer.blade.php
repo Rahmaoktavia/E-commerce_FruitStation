@@ -30,9 +30,8 @@
                 <div class="row g-5">
                     <div class="col-lg-3 col-md-6">
                         <div class="footer-item">
-                            <h4 class="text-light mb-3">Why People Like us!</h4>
-                            <p class="mb-4">typesetting, remaining essentially unchanged. It was
-                                popularised in the 1960s with the like Aldus PageMaker including of Lorem Ipsum.</p>
+                            <h4 class="text-light mb-3">Why Customers Choose Us!</h4>
+                            <p class="mb-4">At FruitStation, we take pride in offering the freshest and finest fruits, sourced directly from nature. Our commitment to quality and customer satisfaction has made us a favorite among health-conscious shoppers.</p>
                             <a href="" class="btn border-secondary py-2 px-4 rounded-pill text-primary">Read More</a>
                         </div>
                     </div>

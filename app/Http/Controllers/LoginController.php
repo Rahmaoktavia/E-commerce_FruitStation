@@ -32,8 +32,18 @@ class LoginController extends Controller
             // Regenerasi sesi untuk melindungi dari serangan fixation
             $request->session()->regenerate();
 
-            // Redirect ke halaman yang diminta atau ke 'home' jika berhasil login
-            return redirect()->intended('home')->with('success', 'Welcome ' . Auth::user()->name);
+            // Dapatkan peran pengguna saat ini
+            $user = Auth::user();
+
+            // Redirect berdasarkan peran pengguna
+            if ($user->role === 'customer') {
+                return redirect()->route('customer.home')->with('success', 'Welcome ' . $user->name);
+            } elseif (in_array($user->role, ['admin', 'super_admin', 'kurir'])) {
+                return redirect()->route('dashboard.index')->with('success', 'Welcome ' . $user->name);
+            }
+
+            // Default redirect jika peran tidak dikenal
+            return redirect()->intended('home')->with('success', 'Welcome ' . $user->name);
         }
 
         // Kembali ke halaman login dengan pesan error jika autentikasi gagal
@@ -47,7 +57,7 @@ class LoginController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
-        // Logout user yang sedang login
+        // Logout pengguna yang sedang login
         Auth::logout();
 
         // Invalidasi sesi saat ini
@@ -56,7 +66,9 @@ class LoginController extends Controller
         // Regenerasi token CSRF
         $request->session()->regenerateToken();
 
-        // Redirect ke halaman utama atau halaman login setelah logout
-        return redirect('/')->with('success', 'Anda telah berhasil logout.');
+        // Redirect ke halaman utama setelah logout dengan pesan sukses
+        return redirect('/home')->with('success', 'Anda telah berhasil logout.');
     }
+
+
 }
